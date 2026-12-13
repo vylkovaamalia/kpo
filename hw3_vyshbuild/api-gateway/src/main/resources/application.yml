@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: api-gateway
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  port: 8080
+
+gateway:
+  store-url: ${STORE_URL:http://localhost:8081}
+  analysis-url: ${ANALYSIS_URL:http://localhost:8082}
+  connect-timeout: 3s
+  store-timeout: 10s
+  analysis-timeout: 30s
