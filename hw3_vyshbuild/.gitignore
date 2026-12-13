@@ -1,0 +1,22 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Maven
+target/
+
+# Java
+*.class
+*.jar
+*.log
+
+# Environment
+.env
+
+# Local storage
+data/
+
+# OS
+.DS_Store
+Thumbs.db
