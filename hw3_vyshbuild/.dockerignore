@@ -1,0 +1,7 @@
+**/target
+**/data
+**/.idea
+**/.git
+**/.env
+**/*.zip
+**/*.log

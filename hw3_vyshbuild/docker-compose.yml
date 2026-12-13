@@ -35,6 +35,64 @@ services:
       timeout: 3s
       retries: 10
 
+  file-storing-service:
+    build:
+      context: .
+      args:
+        MODULE: file-storing-service
+    depends_on:
+      store-db:
+        condition: service_healthy
+    environment:
+      STORE_DB_URL: jdbc:postgresql://store-db:5432/${STORE_DB_NAME:-storing}
+      STORE_DB_USER: ${STORE_DB_USER:-storing}
+      STORE_DB_PASSWORD: ${STORE_DB_PASSWORD:-storing_password}
+      STORAGE_DIRECTORY: /app/artifacts
+    volumes:
+      - ${ARTIFACTS_DIR:-./file-storing-service/data/artifacts}:/app/artifacts
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/assignments/healthcheck/submissions"]
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 12
+
+  file-analysis-service:
+    build:
+      context: .
+      args:
+        MODULE: file-analysis-service
+    depends_on:
+      analysis-db:
+        condition: service_healthy
+    environment:
+      ANALYSIS_DB_URL: jdbc:postgresql://analysis-db:5432/analysis
+      ANALYSIS_DB_USER: ${ANALYSIS_DB_USER:-analysis}
+      ANALYSIS_DB_PASSWORD: ${ANALYSIS_DB_PASSWORD:-analysis_password}
+      STORE_URL: http://file-storing-service:8081
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/assignments/healthcheck/reports"]
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 12
+
+  api-gateway:
+    build:
+      context: .
+      args:
+        MODULE: api-gateway
+    depends_on:
+      file-storing-service:
+        condition: service_healthy
+      file-analysis-service:
+        condition: service_healthy
+    environment:
+      STORE_URL: http://file-storing-service:8081
+      ANALYSIS_URL: http://file-analysis-service:8082
+    ports:
+      - "127.0.0.1:8080:8080"
+
 volumes:
   store-db-data:
   analysis-db-data:
