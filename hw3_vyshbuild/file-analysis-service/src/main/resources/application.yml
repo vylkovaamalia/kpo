@@ -1,6 +1,18 @@
 spring:
   application:
     name: file-analysis-service
+  datasource:
+    url: ${ANALYSIS_DB_URL:jdbc:postgresql://localhost:5434/analysis}
+    username: ${ANALYSIS_DB_USER:analysis}
+    password: ${ANALYSIS_DB_PASSWORD:analysis_password}
+    hikari:
+      connection-timeout: 3000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
 
 server:
   port: 8082

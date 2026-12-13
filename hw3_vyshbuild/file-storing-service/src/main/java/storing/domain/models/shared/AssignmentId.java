@@ -8,5 +8,10 @@ public record AssignmentId(String value) {
                     "Assignment ID cannot be empty"
             );
         }
+        if (value.length() > 100) {
+            throw new IllegalArgumentException(
+                    "ID cannot exceed 100 characters"
+            );
+        }
     }
 }

@@ -8,5 +8,10 @@ public record StudentId(String value) {
                     "Student ID cannot be empty"
             );
         }
+        if (value.length() > 100) {
+            throw new IllegalArgumentException(
+                    "ID cannot exceed 100 characters"
+            );
+        }
     }
 }

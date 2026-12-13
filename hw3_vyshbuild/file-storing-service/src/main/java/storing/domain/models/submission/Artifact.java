@@ -22,6 +22,18 @@ final class Artifact {
             throw new IllegalArgumentException("File size cannot be negative");
         }
 
+        if (originalName.length() > 255) {
+            throw new IllegalArgumentException(
+                    "File name cannot exceed 255 characters"
+            );
+        }
+
+        if (contentType != null && contentType.length() > 255) {
+            throw new IllegalArgumentException(
+                    "Content type cannot exceed 255 characters"
+            );
+        }
+
         this.originalName = originalName;
         this.size = size;
         this.contentType = contentType;

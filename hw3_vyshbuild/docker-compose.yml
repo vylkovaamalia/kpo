@@ -19,5 +19,22 @@ services:
       timeout: 3s
       retries: 10
 
+  analysis-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: analysis
+      POSTGRES_USER: ${ANALYSIS_DB_USER:-analysis}
+      POSTGRES_PASSWORD: ${ANALYSIS_DB_PASSWORD:-analysis_password}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - analysis-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   store-db-data:
+  analysis-db-data:
