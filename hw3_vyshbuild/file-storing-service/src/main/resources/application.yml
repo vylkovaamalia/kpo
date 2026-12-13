@@ -2,5 +2,27 @@ spring:
   application:
     name: file-storing-service
 
+  datasource:
+    url: ${STORE_DB_URL:jdbc:postgresql://localhost:5433/storing}
+    username: ${STORE_DB_USER:storing}
+    password: ${STORE_DB_PASSWORD:storing_password}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
 server:
   port: 8081
+
+storage:
+  directory: ${STORAGE_DIRECTORY:./data/artifacts}
