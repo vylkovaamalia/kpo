@@ -1,0 +1,134 @@
+services:
+  orders-db:
+    image: postgres:17-alpine
+    ports:
+    - 127.0.0.1:5441:5432
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: orders_dev
+    volumes:
+    - orders-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - orders
+      - -d
+      - orders
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  payments-db:
+    image: postgres:17-alpine
+    ports:
+    - 127.0.0.1:5442:5432
+    environment:
+      POSTGRES_USER: payments
+      POSTGRES_DB: payments
+      POSTGRES_PASSWORD: payments_dev
+    volumes:
+    - payments-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - payments
+      - -d
+      - payments
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: market-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: market
+      RABBITMQ_DEFAULT_PASS: market_dev
+    ports:
+    - 127.0.0.1:5672:5672
+    - 127.0.0.1:15672:15672
+    volumes:
+    - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 10s
+      timeout: 8s
+      retries: 12
+
+  orders-service:
+    build:
+      context: .
+      dockerfile: ${MARKET_DOCKERFILE:-Dockerfile}
+      args:
+        MODULE: orders-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://orders-db:5432/orders
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      orders-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--header=X-User-Id: healthcheck", "http://127.0.0.1:8081/orders"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  payments-service:
+    build:
+      context: .
+      dockerfile: ${MARKET_DOCKERFILE:-Dockerfile}
+      args:
+        MODULE: payments-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://payments-db:5432/payments
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      payments-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      # An absent account returns 404 on an initialized database.
+      test: ["CMD-SHELL", "wget -S -O /dev/null --header='X-User-Id: healthcheck' http://127.0.0.1:8082/accounts/balance 2>&1 | grep -Eq 'HTTP/[^ ]+ (200|404)'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ${MARKET_DOCKERFILE:-Dockerfile}
+      args:
+        MODULE: api-gateway
+    environment:
+      ORDERS_URL: http://orders-service:8081
+      PAYMENTS_URL: http://payments-service:8082
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      orders-service:
+        condition: service_healthy
+      payments-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--header=X-User-Id: healthcheck", "http://127.0.0.1:8080/orders"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+volumes:
+  orders-db-data: {}
+  payments-db-data: {}
+  rabbit-data: {}

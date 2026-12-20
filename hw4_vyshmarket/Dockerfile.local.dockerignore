@@ -1,0 +1,6 @@
+**
+!api-gateway/
+!orders-service/
+!payments-service/
+!*/target/
+!*/target/*.jar

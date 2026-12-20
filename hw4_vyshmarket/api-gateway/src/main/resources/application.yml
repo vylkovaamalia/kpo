@@ -1,0 +1,8 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+gateway:
+  orders-url: ${ORDERS_URL:http://localhost:8081}
+  payments-url: ${PAYMENTS_URL:http://localhost:8082}
