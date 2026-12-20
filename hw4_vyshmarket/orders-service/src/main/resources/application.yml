@@ -1,0 +1,18 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: orders-service
+  datasource:
+    url: jdbc:postgresql://localhost:5441/orders
+    username: orders
+    password: orders_dev
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: market
+    password: market_dev
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
